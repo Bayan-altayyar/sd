@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رادع | تجربة توعوية</title>
+
+<style>
+body{
+    margin:0;
+    padding:0;
+    background:#0b1a2f;
+    font-family:"Cairo", sans-serif;
+    color:white;
+    overflow:hidden;
+}
+
+/* Neural Background */
+canvas{
+    position:fixed;
+    top:0;
+    left:0;
+    z-index:0;
+}
+
+/* Card */
+.card{
+    position:relative;
+    z-index:2;
+    max-width:650px;
+    margin:10% auto;
+    padding:50px;
+    text-align:center;
+    background:rgba(255,255,255,0.05);
+    border-radius:25px;
+    backdrop-filter:blur(15px);
+    box-shadow:0 0 40px rgba(0,150,255,0.4);
+    animation:fadeIn 1.5s ease;
+}
+
+h1{
+    font-size:34px;
+    color:#ff4d4d;
+    text-shadow:0 0 20px #ff4d4d;
+}
+
+p{
+    font-size:18px;
+    line-height:1.9;
+}
+
+.shield{
+    font-size:45px;
+    margin:20px 0;
+    text-shadow:0 0 20px #00bfff;
+}
+
+/* Countdown */
+#countdown{
+    font-size:32px;
+    margin-top:20px;
+    color:#00bfff;
+    text-shadow:0 0 20px #00bfff;
+    animation:pulse 1s infinite alternate;
+}
+
+@keyframes pulse{
+    from{transform:scale(1);}
+    to{transform:scale(1.1);}
+}
+
+@keyframes fadeIn{
+    from{opacity:0; transform:translateY(30px);}
+    to{opacity:1; transform:translateY(0);}
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="neural"></canvas>
+
+<div class="card">
+    <h1>ما يهون علينا ينخدع عليك بسهوله</h1>
+
+    <p>
+        لو كانت هذه رسالة احتيال حقيقية،<br>
+        كان ممكن تخسر بياناتك خلال ثواني.
+    </p>
+
+    <p>
+        لكن لا تشييل هم … هذه تجربة توعوية من مشروع <strong>“رادع”</strong>.
+    </p>
+
+    <div class="shield">🛡️</div>
+
+    <p>
+        رادع يحلل الرسائل ويكشف محاولات الاحتيال<br>
+        قبل  تضغط الرابط.
+    </p>
+
+    <div id="countdown">10</div>
+</div>
+
+<script>
+/* Countdown */
+let time = 10;
+let el = document.getElementById("countdown");
+
+let timer = setInterval(()=>{
+    time--;
+    el.innerText = time;
+
+    if(time <= 0){
+        clearInterval(timer);
+        el.innerText = "خلك مع رادع واسبق المحتال بخطوة";
+    }
+},1000);
+
+/* Neural Background */
+const canvas = document.getElementById("neural");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles=[];
+
+for(let i=0;i<90;i++){
+    particles.push({
+        x:Math.random()*canvas.width,
+        y:Math.random()*canvas.height,
+        vx:(Math.random()-0.5)*0.8,
+        vy:(Math.random()-0.5)*0.8
+    });
+}
+
+function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    particles.forEach(p=>{
+        p.x+=p.vx;
+        p.y+=p.vy;
+
+        if(p.x<0||p.x>canvas.width) p.vx*=-1;
+        if(p.y<0||p.y>canvas.height) p.vy*=-1;
+
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,2,0,Math.PI*2);
+        ctx.fillStyle="#00bfff";
+        ctx.fill();
+
+        particles.forEach(p2=>{
+            let dist=Math.hypot(p.x-p2.x,p.y-p2.y);
+            if(dist<120){
+                ctx.beginPath();
+                ctx.moveTo(p.x,p.y);
+                ctx.lineTo(p2.x,p2.y);
+                ctx.strokeStyle="rgba(0,191,255,0.08)";
+                ctx.stroke();
+            }
+        });
+    });
+
+    requestAnimationFrame(animate);
+}
+animate();
+</script>
+
+</body>
+</html>
